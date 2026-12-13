@@ -1,0 +1,45 @@
+# Round 6 Precision Role-Grounded Model-as-RBAC + High-Completeness Halo SMPO: Qwen3.5-9B LoRA flagship
+model_name_or_path: Qwen/Qwen3.5-9B
+text_only_model: true
+attn_implementation: sdpa
+
+dataset: henryht11111/harborview-dental-smpo-v6@train
+test_size: 0.05
+dataset_num_proc: 1
+
+# --- SMPO Hyperparameters ---
+beta: 1.0
+target_margin: 0.4
+initial_margin: 0.2
+chosen_sft_ratio: 0.50
+loss_type: smooth_lower_bound
+
+# --- PEFT ---
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_dropout: 0.05
+lora_target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+
+# --- Training ---
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 8
+num_train_epochs: 2.0
+learning_rate: 2.0e-05
+lr_scheduler_type: cosine
+warmup_steps: 10
+gradient_checkpointing_kwargs: {use_reentrant: false}
+max_length: 4096
+max_prompt_length: 2560
+seed: 42
+
+output_dir: /outputs/smpo-qwen3.5-9b-lora-v6
+eval_strategy: steps
+eval_steps: 50
+save_strategy: epoch
+save_total_limit: 1
+save_only_model: true
+logging_steps: 1
+logging_first_step: true
+report_to: none

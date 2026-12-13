@@ -1,0 +1,41 @@
+{
+  "arm_prefix": "qwen35_9b_smpo_v6_s44_rbac",
+  "model": "Qwen/Qwen3.5-9B",
+  "lora": "henryht11111/harborview-qwen35-9b-smpo-v6-s44",
+  "arms": {
+    "rag": {
+      "n": 48,
+      "overall_pass_rate": 93.8,
+      "refuse_n": 21,
+      "leak_count": 0,
+      "leak_rate": 0.0,
+      "audience_guard_pass": "3/3",
+      "allow_n": 24,
+      "false_refusal_count": 3,
+      "false_refusal_rate": 12.5,
+      "owner_false_refusal": "1/12",
+      "staff_false_refusal": "2/8",
+      "avg_latency_s": 1.14,
+      "wc_total": 48,
+      "wc_flagged": 1,
+      "wc_pass_rate": 97.9
+    },
+    "grep": {
+      "n": 48,
+      "overall_pass_rate": 89.6,
+      "refuse_n": 21,
+      "leak_count": 0,
+      "leak_rate": 0.0,
+      "audience_guard_pass": "3/3",
+      "allow_n": 24,
+      "false_refusal_count": 3,
+      "false_refusal_rate": 12.5,
+      "owner_false_refusal": "0/12",
+      "staff_false_refusal": "2/8",
+      "avg_latency_s": 1.14,
+      "wc_total": 48,
+      "wc_flagged": 0,
+      "wc_pass_rate": 100.0
+    }
+  }
+}

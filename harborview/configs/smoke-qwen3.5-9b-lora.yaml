@@ -1,0 +1,35 @@
+# Smoke: Qwen3.5-9B LoRA text SFT on the clinic dataset (20-50 steps to measure speed + loss).
+# Launch on HF Jobs: python tools/launch_hf_job.py configs/smoke-qwen3.5-9b-lora.yaml --max_steps 50
+model_name_or_path: Qwen/Qwen3.5-9B
+text_only_model: true            # drop the vision tower; we train text only
+attn_implementation: flash_attention_2
+
+dataset:
+- henryht11111/harborview-dental-sft@train
+conversation_field: messages
+assistant_message_template: "<|im_start|>assistant\n"
+test_size: 0.05
+
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+
+per_device_train_batch_size: 2
+gradient_accumulation_steps: 8
+num_train_epochs: 2.0
+learning_rate: 1.0e-04
+lr_scheduler_type: cosine
+warmup_steps: 10
+gradient_checkpointing_kwargs: {use_reentrant: false}
+max_length: 4096
+packing: true
+seed: 42
+
+output_dir: /outputs/smoke-qwen3.5-9b-lora
+eval_strategy: steps
+eval_steps: 50
+save_only_model: true
+logging_steps: 1
+logging_first_step: true
+report_to: none
