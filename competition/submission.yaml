@@ -59,7 +59,7 @@ finetune:
     - "openrouter: openai/gpt-4.1"
   eval_command: "modal run harborview/scripts/modal_eval_vllm.py --model Qwen/Qwen3.5-9B --lora henryht11111/harborview-qwen35-9b-smpo-v6 --eval-set rbac --seed 42 && python3 harborview/scripts/grade_rbac_and_wc.py --gen-file data/eval/generations/qwen35_9b_smpo_v6_rbac_seed42.json"
   eval_data: "henryht11111/harborview-dental-eval"
-  post: ""
+  post: "https://x.com/iamhenryyuan/status/2132113786538537225"
 
 # 6. Best-use tracks
 partner:
@@ -68,7 +68,7 @@ partner:
   video: ""
 
 # 7. Which submission is judged, and the rest
-final_review: false
+final_review: true
 trajectories: []
 builds_on:
   - "https://huggingface.co/Qwen/Qwen3.5-9B"
