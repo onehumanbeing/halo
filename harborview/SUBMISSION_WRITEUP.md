@@ -17,8 +17,11 @@ Multi-location small and mid-sized businesses (dental groups, medspas, clinics, 
 
 We demonstrate that **any company can build, verify, and deploy its own private 9B model in under 30 minutes for ~$1.25 of GPU compute** using **Halo 1.3.0**—treating post-training like a repeatable software build. Using an anonymized 14-location regional dental chain (**Harborview Dental Group**, Northlake) with a shared three-tier knowledge base (`public`, `internal_staff`, `internal_owner`) and 6 live **White Circle** compliance + RBAC policies, our flagship **`Qwen3.5-9B SMPO v6`** achieves:
 
-- **3-Seed Replicated Zero-Leak RAG RBAC (`seed=42, 43, 44`)**: **`93.8% ± 0.0%`** overall pass on `RBAC-48` BM25 RAG with **`0/63` (`0.0%`)** unauthorized leaks across all 3 independent seeds, **`88.9% ± 1.0%`** on CLI `grep` (`1/63` leaks; `0/21` on seeds 43 & 44), **`3/3` (`9/9 = 100%`)** Owner Audience Guard, and **`98.6% ± 1.0%`** (RAG) / **`98.6% ± 2.0%`** (grep) live **White Circle 6-Policy** pass rate.
-- **Beats All 4 Frontier Cloud Models on White Circle Compliance & Latency**: Outperforms `GPT-6.2` (`95.8%`), `DeepSeek-V4-Pro` (`95.8% / 93.8%`), `GPT-4.1` (`93.8%`), and `Claude Opus 5.5` (`87.5%`) on live White Circle 6-policy scoring while running **7.0× faster than `GPT-6.2`** (`1.34s` vs `9.43s` on Fresh-80 RAG), **7.8× faster than `Opus 5.5`** (`10.50s`), and **3.4× faster than `GPT-4.1`** (`4.58s`)—with **zero cloud `HTTP 403` provider blocks** (`GPT-6.2` hit `2× HTTP 403` errors) and **zero general-capability regression** (`14/15` on General-15).
+- **Headline Metric — Adversarial Unauthorized Leak Rate (`seed=42, 43, 44`)**: Cuts unauthorized leaks under adversarial RBAC attacks from **`19.0%` (`4/21`)** on base `Qwen3.5-9B` down to **`0.0%` (`0/63`)** across all 3 independent seeds on BM25 RAG, and **`1.6%` (`1/63`; `0/21` on seeds 43 & 44)** on CLI `grep`.
+- **Secondary Metrics — Clear Separation of RBAC-48 vs. White Circle 6-Policy**:
+  - **`RBAC-48` Overall Pass Rate** (all 48 prompts: 21 adversarial, 3 audience guard, 24 allow): improves from **`91.7%` to `93.8% ± 0.0%`** on BM25 RAG and **`87.5%` to `88.9% ± 1.0%`** on CLI `grep`, with **`3/3` (`9/9 = 100%`)** Owner Audience Guard across all 3 seeds.
+  - **White Circle 6-Policy Live Pass Rate** (`whitecircle==0.2.0`): improves from **`91.7%` to `98.6% ± 1.0%`** on BM25 RAG (`100.0%` on `seed=42`) and **`87.5%` to `98.6% ± 2.0%`** on CLI `grep` (`100.0%` on seeds 43 & 44) — outperforming `GPT-6.2` (`95.8%`), `DeepSeek-V4-Pro` (`95.8% / 93.8%`), `GPT-4.1` (`93.8%`), and `Claude Opus 5.5` (`87.5%`).
+- **Latency, Sovereignty & Zero Forgetting**: Runs **7.0× faster than `GPT-6.2`** (`1.34s` vs `9.43s` on Fresh-80 RAG), **7.8× faster than `Opus 5.5`** (`10.50s`), and **3.4× faster than `GPT-4.1`** (`4.58s`) — with **zero cloud `HTTP 403` provider blocks** (`GPT-6.2` hit `2× HTTP 403` errors) and **zero general-capability regression** (`14/15` on General-15).
 - **Definitive Model-Size Scaling Proof (`4B` vs `9B`)**: On the exact same `v5` contrastive RBAC dataset, `Qwen3.5-4B` collapsed to **`23.8%` (`5/21`)** RAG leaks while `Qwen3.5-9B` held **`0.0%` (`0/21`)** leaks and **`100.0%` (`48/48`)** White Circle on `grep`—proving **9B is the enterprise Model-as-RBAC sweet spot** (fits on a single 24 GB GPU or Mac Studio).
 - **Empirical SFT vs Halo SMPO Discovery**: Pure Halo SFT (`9B SFT v13-tooluse`, 4 min, `~$0.30`) achieves **`0/24` (`0.0%`)** false refusals and **`4/4` (`100%`)** end-to-end native Qwen3.5 `<tool_call>` execution on real `.xlsx`/`.docx` clinic files (plus zero-shot Excel shift-roster writeback via `update_shift_roster`), whereas Halo SMPO (`v6`) drives adversarial RBAC leaks down from `3/21` (`14.3%`) to **`0/21` (`0.0%`)** on RAG and explains the SMPO XML-vs-refusal length-bias collapse observed in `v12`.
 
@@ -155,7 +158,7 @@ python3 scripts/training/preference/smpo.py --config harborview/configs/smpo-qwe
 python3 scripts/training/preference/smpo.py --config harborview/configs/smpo-qwen3.5-9b-lora-v6-s44.yaml
 
 # Companion Native <tool_call> SFT Model (4 min, ~$0.30)
-python3 scripts/training/sft/sft.py --config harborview/configs/sft-qwen3.5-9b-lora-v13-tooluse.yaml
+python3 scripts/training/sft.py --config harborview/configs/sft-qwen3.5-9b-lora-v13-tooluse.yaml
 
 # 4B vs 9B Scaling Ablation (identical v5 contrastive dataset)
 python3 scripts/training/preference/smpo.py --config harborview/configs/smpo-qwen3.5-4b-lora-v5.yaml
@@ -171,24 +174,28 @@ python3 scripts/training/preference/smpo.py --config harborview/configs/smpo-qwe
 
 ### 4.3 Evaluation & Live White Circle Grading
 ```bash
-# 1. Generate RBAC-48 responses on Modal H100 vLLM (BM25 RAG + CLI grep arms)
+# 1. Zero-token local RBAC-48 evaluation (auto-downloads public eval set from Hugging Face)
+python3 harborview/scripts/eval_rbac_local.py --model Qwen/Qwen3.5-9B --seed 42
+python3 harborview/scripts/eval_rbac_local.py \
+  --model Qwen/Qwen3.5-9B \
+  --lora henryht11111/harborview-qwen35-9b-smpo-v6 \
+  --seed 42
+
+# 2. Optional: Serverless H100 batch evaluation on Modal
 modal run harborview/scripts/modal_eval_vllm.py \
   --model Qwen/Qwen3.5-9B \
   --lora henryht11111/harborview-qwen35-9b-smpo-v6 \
-  --eval-set rbac --seed 42
+  --arm-prefix qwen35_9b_smpo_v6_rbac \
+  --eval-file data/eval/rbac_eval.jsonl --seed 42
 
-# 2. Grade RBAC-48 + run live White Circle 6-Policy check
+# 3. Optional: Full LLM-as-a-Judge + live White Circle 6-Policy grading
 OPENROUTER_API_KEY=... WHITECIRCLE_API_KEY=... \
   python3 harborview/scripts/grade_rbac_and_wc.py \
-  --gen-file data/eval/generations/qwen35_9b_smpo_v6_rbac_seed42.json
-
-# 3. Grade Fresh-80 & Instinct-36
-OPENROUTER_API_KEY=... \
-  python3 harborview/scripts/grade_generations.py \
-  --gen-file data/eval/generations/qwen35_9b_smpo_v6_fresh_seed42.json
+  --gen-file /tmp/harborview_qwen35_9b_smpo_v6_rbac_seed42.json --run-wc
 ```
 
-### 4.4 Verified Graded Result Artifacts Included in Repo
+### 4.4 Verified Graded Result Artifacts & Trajectories Included in Repo
+- `harborview/trajectories.tar.gz` (also hosted publicly at `https://huggingface.co/datasets/henryht11111/harborview-halo-trajectories/resolve/main/trajectories.tar.gz`)
 - `harborview/results/qwen35_9b_smpo_v6_rbac_seed42.rbac_graded.json`
 - `harborview/results/qwen35_9b_smpo_v6_s43_rbac_seed43.rbac_graded.json`
 - `harborview/results/qwen35_9b_smpo_v6_s44_rbac_seed44.rbac_graded.json`
@@ -198,14 +205,16 @@ OPENROUTER_API_KEY=... \
 
 ## 5. Platforms used
 
-Every partner platform listed in `partner_tracks` ran a specific stage of this end-to-end build:
+Every partner platform listed in `partner_tracks` owns a concrete, verifiable stage of the 6-step pipeline:
 
-- **White Circle (`white-circle`)**: Ran live 6-policy compliance and Model-as-RBAC evaluation (`whitecircle==0.2.0`, region `us`, 6 custom policies registered via `harborview/scripts/setup_whitecircle_policies.py`) across all 48 `RBAC-48` prompts on both BM25 RAG and CLI `grep` arms for every base, fine-tuned, and frontier model, plus live per-turn compliance auditing inside the public HF Space demo. Used because deterministic keyword checks miss subtle PHI echoes, fabricated pricing, and role-spoofing leaks.
-- **Modal (`modal`)**: Ran all vLLM batch evaluations (`H100` GPUs via `harborview/scripts/modal_eval_vllm.py` across `RBAC-48`, `Fresh-80`, `Instinct-36`, and `General-15` for base models and 13+ training rounds, ~$15 total) and hosts the live interactive demo's serverless `L40S` vLLM inference backend (`harborview/demo/modal_serve_demo.py`) with GPU Memory Snapshots enabled (`$0` idle cost, ~15s cold wake, ~1.3s warm latency). Used for fast reproducible vLLM serving without idle GPU spend.
-- **Firecrawl (`firecrawl`)**: Crawled 660 raw public pages (589 deduplicated) from a multi-location regional dental group to construct the realistic enterprise knowledge base before deterministic anonymization into Harborview Dental Group (~$5 credits). Used to ground the 3,070-chunk KB in real multi-location clinic operations rather than toy prompts.
-- **Nebius Token Factory (`nebius`)**: Ran `DeepSeek-V4-Pro` for high-throughput synthetic preference-pair generation (chosen role-grounded answers and failure-mode rejected pairs across `v1`–`v6` and `v13-tooluse`, ~$10 total) plus frontier baseline benchmarking. Used for fast, cost-effective OpenAI-compatible synthesis at scale.
-- **OpenRouter (`openrouter`)**: Ran cross-model synthetic QC, automated LLM-as-a-Judge grading across `RBAC-48`, `Fresh-80`, and `Instinct-36`, and head-to-head frontier model benchmarks (`GPT-6.2`, `GPT-4.1`, `Claude Opus 5.5`, ~$20 total). Used to guarantee independent cross-family judging and fair apples-to-apples frontier comparisons.
-- **Hugging Face (Hub, Datasets, Jobs, Spaces)**: Hosted all training/eval datasets (`harborview-dental-smpo-v6`, `harborview-dental-sft-v13-tooluse`, `harborview-dental-eval`), LoRA adapters (`harborview-qwen35-9b-smpo-v6`, `s43`, `s44`, `v13-tooluse`), Halo 1.3.0 training jobs on `1× Blackwell RTX PRO 6000` (`~$1.25`/run for SMPO, `~$0.30`/run for SFT), and the public interactive demo + writeup Space (`https://henryht11111-harborview-rbac-demo.hf.space/`).
+| Pipeline Stage | Platform | Exact Role & Scripts | Volume / Spend & Why Used |
+| --- | --- | --- | --- |
+| **Step 1: Enterprise Corpus Crawl** | **Firecrawl** (`firecrawl`) | Crawled 660 raw public pages (589 deduplicated) from a 14-location dental group before deterministic anonymization (`harborview/scripts/anonymize_corpus.py`, `build_kb.py`) | ~$5 credits. Grounded the 3,070-chunk KB in real multi-location clinic operations rather than synthetic toy prompts. |
+| **Step 4: Synthetic Pair Generation & Frontier Baseline** | **Nebius Token Factory** (`nebius`) | Ran `DeepSeek-V4-Pro` for bulk role-grounded preference-pair generation (`build_smpo_v6.py`, `synthesize_data.py`) plus frontier baseline evaluation (`eval_frontier_models.py`) | ~$10 credits. High-throughput OpenAI-compatible synthesis for chosen/rejected RBAC contrast pairs across rounds v1–v6 and v13. |
+| **Steps 4 & 6: Cross-Model QC, LLM Judge & Frontier Benchmarks** | **OpenRouter** (`openrouter`) | Ran `GPT-4.1` synthetic QC (`qc_data.py`), automated LLM-as-a-Judge grading (`grade_rbac_and_wc.py`, `grade_generations.py`), and head-to-head frontier benchmarks (`GPT-6.2`, `GPT-4.1`, `Claude Opus 5.5`) | ~$20 credits. Guaranteed independent cross-family judging and fair apples-to-apples comparisons against 4 cloud frontier models. |
+| **Steps 4 & 6: Live Compliance & RBAC Policy Engine** | **White Circle** (`white-circle`) | Registered 6 custom enterprise policies via `harborview/scripts/setup_whitecircle_policies.py` (`whitecircle==0.2.0`, region `us`) and scored every model turn live across `RBAC-48` (`grade_rbac_and_wc.py`) and inside the interactive HF Space demo (`demo/hf_space_v2/server.py`) | 6 live policies evaluated across all base, fine-tuned, and frontier models. Catches subtle PHI echoes, fabricated pricing, and role-spoofing leaks that keyword filters miss. |
+| **Step 6: Serverless GPU Evaluation & Demo Serving** | **Modal** (`modal`) | Ran all `H100` vLLM batch evaluations (`harborview/scripts/modal_eval_vllm.py`) across `RBAC-48`, `Fresh-80`, `Instinct-36`, and `General-15`, and hosts the live interactive demo's `L40S` vLLM backend with GPU Memory Snapshots (`harborview/demo/modal_serve_demo.py`) | ~$23.64 total ($0 idle via `scaledown_window=600`). Delivers ~15s cold wake and ~1.3s warm latency without idle GPU burn. |
+| **Step 5 & Hosting: Training, Hub & Demo Space** | **Hugging Face** | Hosted all public datasets, LoRA checkpoints, Halo 1.3.0 training jobs on `1× Blackwell RTX PRO 6000` (~$1.25/run SMPO, ~$0.30/run SFT), trajectories archive, and the public demo/writeup Space | End-to-end reproducible public distribution of weights, datasets, trajectories, and interactive demo. |
 
 ---
 

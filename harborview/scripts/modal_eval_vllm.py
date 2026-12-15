@@ -4,13 +4,11 @@
 Runs BOTH `no_rag` and `rag` arms + general capability probes in one fast H100 pass,
 supports base models (`Qwen/Qwen3.5-4B`, `Qwen/Qwen3.5-9B`) and PEFT LoRA adapters on HF Hub.
 
-Usage (via henry secret run):
-  henry secret run --redacted-output --timeout 900 \
-    --bind MODAL_TOKEN_ID=halo-modal-token-id --bind MODAL_TOKEN_SECRET=halo-modal-token-secret \
-    --bind HF_TOKEN=halo-hf-token -- \
-    tools/modal.sh run scripts/modal_eval_vllm.py \
+Usage:
+  MODAL_TOKEN_ID=... MODAL_TOKEN_SECRET=... HF_TOKEN=... \
+    modal run harborview/scripts/modal_eval_vllm.py \
       --model Qwen/Qwen3.5-9B --arm-prefix qwen35_9b_base \
-      --eval-file data/eval/fresh_seed2026.jsonl --seed 42
+      --eval-file data/eval/rbac_eval.jsonl --seed 42
 """
 import json
 import os

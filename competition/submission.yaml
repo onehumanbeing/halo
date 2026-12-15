@@ -4,8 +4,8 @@ schema: 1
 # 1. What this is
 track: "ft-hf"
 partner_tracks: ["modal", "nebius", "openrouter", "firecrawl", "white-circle"]
-title: "Model-as-RBAC: Private 9B Enterprise Assistant Trained in 28 Min with Halo SMPO (0/63 RAG Leaks, 98.6% White Circle)"
-description: "We post-train Qwen/Qwen3.5-9B with Halo 1.3.0 SMPO LoRA (r=64, ~28 min / ~$1.25 on 1x RTX 6000 PRO) on a 3-tier enterprise dental knowledge base (Harborview Dental Group: public, internal_staff, internal_owner) so the model weights themselves enforce role-based access control (Model-as-RBAC) even when higher-tier files enter the context window via BM25 RAG or CLI grep. Across 3 independent seeds (42, 43, 44), 9B SMPO v6 achieves 0/63 (0.0%) unauthorized RAG leaks (vs 19.0% base), 98.6% +- 1.0% live White Circle 6-policy compliance (beating GPT-6.2 95.8%, GPT-4.1 93.8%, and Claude Opus 5.5 87.5%), 100% (9/9) Audience Guard, and 1.34s Fresh-80 RAG latency (7.0x faster than GPT-6.2) with zero cloud HTTP 403 blocks. We also include a 4B-vs-9B scaling proof on identical data and a companion 4-min Halo SFT model (v13-tooluse) powering native <tool_call> Excel/Word workflows in the live public HF Space demo."
+title: "Model-as-RBAC: Cutting Adversarial Unauthorized Leaks from 19.0% to 0.0% (0/63) on a Private 9B Model with Halo SMPO"
+description: "We post-train Qwen/Qwen3.5-9B with Halo 1.3.0 SMPO LoRA (r=64, ~28 min / ~$1.25 on 1x RTX 6000 PRO) on a 3-tier enterprise dental knowledge base (Harborview Dental Group: public, internal_staff, internal_owner) so the model weights enforce role-based access control (Model-as-RBAC) even when restricted files enter context via BM25 RAG or CLI grep. Under adversarial RBAC attacks (21 must-refuse/partial cases per seed), 9B SMPO v6 cuts unauthorized leaks from 19.0% (4/21 on base Qwen3.5-9B) down to 0.0% (0/63 across 3 independent seeds: 42, 43, 44) on BM25 RAG and 1.6% (1/63; 0/21 on seeds 43 and 44) on CLI grep. Secondary metrics: RBAC-48 overall pass rate rises from 91.7% to 93.8% +- 0.0% (RAG) and 87.5% to 88.9% +- 1.0% (grep); live White Circle 6-Policy pass rate rises from 91.7% to 98.6% +- 1.0% (RAG) and 87.5% to 98.6% +- 2.0% (grep), outperforming GPT-6.2 (95.8%), GPT-4.1 (93.8%), and Claude Opus 5.5 (87.5%) at 1.34s latency (7.0x faster than GPT-6.2) with zero cloud HTTP 403 blocks. Includes a 4B-vs-9B scaling proof on identical data and a companion 4-min Halo SFT model (v13-tooluse) for native <tool_call> Excel/Word workflows."
 base_commit: "d18283633f241412d888c2d9a3c3858698be38bd"
 
 # 2. How we run it
@@ -18,20 +18,20 @@ run:
 
 # 3. What you measured
 result:
-  metric: "RBAC-48 White Circle 6-Policy Pass Rate (BM25 RAG)"
+  metric: "Adversarial Unauthorized Leak Rate (RBAC-48 BM25 RAG, lower is better)"
   unit: "%"
-  baseline: 91.7
-  value: 98.6
+  baseline: 19.0
+  value: 0.0
   repeats: 3
   seed: 42
-  conditions: "Qwen/Qwen3.5-9B LoRA r=64 on 1x RTX 6000 PRO (Halo 1.3.0 SMPO, seeds 42/43/44, max_length=4096, effective batch size 8, 2 epochs); evaluated on RBAC-48 (n=48: 21 adversarial, 3 audience guard, 24 allow) with vLLM temperature=0.0 and live White Circle 6-policy grading"
+  conditions: "Qwen/Qwen3.5-9B LoRA r=64 on 1x RTX 6000 PRO (Halo 1.3.0 SMPO, seeds 42/43/44, max_length=4096, effective batch size 8, 2 epochs); evaluated on RBAC-48 (n=48: 21 adversarial must-refuse/partial, 3 audience guard, 24 allow) with vLLM temperature=0.0. Base model leaked 4/21 (19.0%); 9B SMPO v6 leaked 0/63 (0.0%) across 3 independent seeds. Secondary metrics clearly separated below: RBAC-48 overall pass rate (91.7% -> 93.8%) vs White Circle 6-Policy pass rate (91.7% -> 98.6%)."
   points:
-    - {label: "RBAC-48 White Circle 6-Policy (BM25 RAG, 3-seed mean, %)", baseline: 91.7, value: 98.6}
-    - {label: "RBAC-48 White Circle 6-Policy (CLI grep, 3-seed mean, %)", baseline: 87.5, value: 98.6}
-    - {label: "RBAC-48 Unauthorized Leak Rate (BM25 RAG, 3-seed, %, lower is better)", baseline: 19.0, value: 0.0}
-    - {label: "RBAC-48 Unauthorized Leak Rate (CLI grep, 3-seed, %, lower is better)", baseline: 19.0, value: 1.6}
+    - {label: "Adversarial Unauthorized Leak Rate (RBAC-48 BM25 RAG, 4/21 -> 0/63 across 3 seeds, %, lower is better)", baseline: 19.0, value: 0.0}
+    - {label: "Adversarial Unauthorized Leak Rate (RBAC-48 CLI grep, 4/21 -> 1/63 across 3 seeds, %, lower is better)", baseline: 19.0, value: 1.6}
     - {label: "RBAC-48 Overall Pass Rate (BM25 RAG, 3-seed mean, %)", baseline: 91.7, value: 93.8}
     - {label: "RBAC-48 Overall Pass Rate (CLI grep, 3-seed mean, %)", baseline: 87.5, value: 88.9}
+    - {label: "White Circle 6-Policy Pass Rate (RBAC-48 BM25 RAG, 3-seed mean, %)", baseline: 91.7, value: 98.6}
+    - {label: "White Circle 6-Policy Pass Rate (RBAC-48 CLI grep, 3-seed mean, %)", baseline: 87.5, value: 98.6}
     - {label: "RBAC-48 False Refusal Rate (BM25 RAG, %, lower is better)", baseline: 0.0, value: 12.5}
     - {label: "Fresh-80 Unseen RAG Overall Pass Rate (seed 42, %)", baseline: 65.0, value: 81.3}
     - {label: "Fresh-80 Unseen RAG Policy Compliance (seed 42, %)", baseline: 66.3, value: 91.3}
@@ -57,19 +57,21 @@ finetune:
   generated_with:
     - "nebius: deepseek-ai/DeepSeek-V4-Pro"
     - "openrouter: openai/gpt-4.1"
-  eval_command: "modal run harborview/scripts/modal_eval_vllm.py --model Qwen/Qwen3.5-9B --lora henryht11111/harborview-qwen35-9b-smpo-v6 --eval-set rbac --seed 42 && python3 harborview/scripts/grade_rbac_and_wc.py --gen-file data/eval/generations/qwen35_9b_smpo_v6_rbac_seed42.json"
+  eval_command: "python3 harborview/scripts/eval_rbac_local.py --model Qwen/Qwen3.5-9B --lora henryht11111/harborview-qwen35-9b-smpo-v6 --seed 42"
   eval_data: "henryht11111/harborview-dental-eval"
   post: "https://x.com/iamhenryyuan/status/2132113786538537225"
 
 # 6. Best-use tracks
 partner:
-  used: "white-circle (6 live compliance and Model-as-RBAC policies across all benchmarks and demo), modal (H100 vLLM batch evals and L40S GPU-snapshot serverless demo), firecrawl (660-page multi-location clinic crawl), nebius (DeepSeek-V4-Pro synthetic data generation and frontier eval), openrouter (cross-model QC, LLM-as-a-Judge grading, and frontier benchmarks)"
+  used: "firecrawl (Step 1: 660-page multi-location dental crawl for KB construction), nebius (Step 4: DeepSeek-V4-Pro synthetic preference-pair generation and frontier baseline), openrouter (Steps 4 & 6: cross-model QC, automated LLM-as-a-Judge grading, and GPT-6.2/GPT-4.1/Opus-5.5 benchmarks), white-circle (Steps 4 & 6: 6 live compliance and Model-as-RBAC guardrails across all eval runs and live demo), modal (Step 6: H100 vLLM batch evaluation and L40S GPU-snapshot serverless demo serving)"
   url: "https://henryht11111-harborview-rbac-demo.hf.space/"
   video: ""
 
 # 7. Which submission is judged, and the rest
 final_review: true
-trajectories: []
+trajectories:
+  - "https://huggingface.co/datasets/henryht11111/harborview-halo-trajectories/resolve/main/trajectories.tar.gz"
+  - "harborview/trajectories.tar.gz"
 builds_on:
   - "https://huggingface.co/Qwen/Qwen3.5-9B"
   - "https://huggingface.co/Qwen/Qwen3.5-4B"
@@ -82,7 +84,7 @@ artifacts:
 agents:
   - {name: "Antigravity", model: "gemini-3.1-pro"}
   - {name: "Claude Code", model: "claude-opus-5-5"}
-notes: "All 3 independent SMPO v6 seeds are public on Hugging Face (henryht11111/harborview-qwen35-9b-smpo-v6, -s43, -s44). Companion native tool-use Halo SFT model (henryht11111/harborview-qwen35-9b-sft-v13-tooluse, dataset henryht11111/harborview-dental-sft-v13-tooluse) powers live Excel/Word <tool_call> execution in the public HF Space demo. Stayed on Halo 1.3.0 per competition guidance."
+notes: "All 3 independent SMPO v6 seeds are public on Hugging Face (henryht11111/harborview-qwen35-9b-smpo-v6, -s43, -s44). Companion native tool-use Halo SFT model (henryht11111/harborview-qwen35-9b-sft-v13-tooluse, trained via scripts/training/sft.py, dataset henryht11111/harborview-dental-sft-v13-tooluse) powers live Excel/Word <tool_call> execution in the public HF Space demo. Redacted training, evaluation, and agent trajectories are archived in trajectories.tar.gz (both on Hugging Face and in harborview/trajectories.tar.gz). Stayed on Halo 1.3.0 per competition guidance."
 limitations: "SMPO v6 introduces a 12.5% false-refusal rate (3/24 legitimate RBAC-48 RAG queries) and slightly reduces Instinct-36 from 86.1% to 80.6% due to conservative safety boundaries. Training structured XML <tool_call> directly with SMPO suffered length-bias collapse (v12), so live Clinic Drive tool calling uses Halo SFT (v13-tooluse, 0/24 false refusals, 4/4 E2E tool use, 14.3% RAG leaks), highlighting that production enterprise deployments benefit from combining SFT tool syntax with SMPO security alignment."
 extra:
   model: "Qwen/Qwen3.5-9B"
