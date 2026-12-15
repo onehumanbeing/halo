@@ -4,6 +4,7 @@
 **Team lead:** @onehumanbeing  
 **X Article (Full Story & Architecture):** [Software Is Starving to Death. Build Your Own Model Like Software.](https://x.com/iamhenryyuan/status/2132113786538537225)  
 **Live Interactive Prototype:** https://henryht11111-harborview-rbac-demo.hf.space/  
+**Demo Video (1m 25s, Subtitled + Voiceover):** https://www.youtube.com/watch?v=LiSMu1HHfQ8  
 **Project:** Harborview Dental Group — Multi-Tier Model-as-RBAC Private Enterprise Assistant  
 **Flagship Model:** `Qwen3.5-9B` + Halo 1.3.0 SMPO LoRA (`v6`, 3-seed verified)  
 **Companion Tool-Use Model:** `Qwen3.5-9B` + Halo 1.3.0 SFT LoRA (`v13-tooluse`)  

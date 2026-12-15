@@ -2,6 +2,7 @@
 
 > **Read the full essay on X:** [**Software Is Starving to Death. Build Your Own Model Like Software.**](https://x.com/iamhenryyuan/status/2132113786538537225)  
 > **Try the live interactive prototype:** https://henryht11111-harborview-rbac-demo.hf.space/  
+> **Watch the 1m 25s demo video:** https://www.youtube.com/watch?v=LiSMu1HHfQ8  
 > **Read the full technical writeup & benchmarks:** https://henryht11111-harborview-rbac-demo.hf.space/writeup
 
 For roughly **the price of a coffee (~$1.25)** and **~30 minutes** on a single GPU, you can compile a company's own access rules (RBAC), shared drive documents, real Excel/Word workflows, and unwritten legal/interpersonal policies directly into a private 9B model that runs on one computer.

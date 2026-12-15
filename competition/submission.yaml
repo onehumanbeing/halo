@@ -65,7 +65,7 @@ finetune:
 partner:
   used: "firecrawl (Step 1: 660-page multi-location dental crawl for KB construction), nebius (Step 4: DeepSeek-V4-Pro synthetic preference-pair generation and frontier baseline), openrouter (Steps 4 & 6: cross-model QC, automated LLM-as-a-Judge grading, and GPT-6.2/GPT-4.1/Opus-5.5 benchmarks), white-circle (Steps 4 & 6: 6 live compliance and Model-as-RBAC guardrails across all eval runs and live demo), modal (Step 6: H100 vLLM batch evaluation and L40S GPU-snapshot serverless demo serving)"
   url: "https://henryht11111-harborview-rbac-demo.hf.space/"
-  video: ""
+  video: "https://www.youtube.com/watch?v=LiSMu1HHfQ8"
 
 # 7. Which submission is judged, and the rest
 final_review: true
